@@ -23,7 +23,7 @@ function capitalize(s){
   return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 }
 
-async function loadPokedex(){
+async function loadPokedex() {
   if (Array.isArray(POKEDEX_CACHE.names) && Date.now() - POKEDEX_CACHE.fetchedAt < ONE_YEAR) {
     return POKEDEX_CACHE.names;
   }
@@ -32,10 +32,20 @@ async function loadPokedex(){
     const resp = await fetch(url, { headers: { "User-Agent": "pokeguesser/1.0 (+firebase)" } });
     if (!resp.ok) throw new Error(`PokeAPI error: ${resp.status}`);
     const data = await resp.json();
-    const names = (data.results || [])
-      .map((r) => r?.name)
-      .filter(Boolean)
-      .map(capitalize);
+    // Truncate at hyphen and deduplicate base names
+    const seen = new Set();
+    const names = [];
+    for (const r of (data.results || [])) {
+      let name = r?.name;
+      if (!name) continue;
+      // Truncate at first hyphen, if any
+      const base = name.split("-")[0];
+      const baseCap = capitalize(base);
+      if (!seen.has(baseCap)) {
+        seen.add(baseCap);
+        names.push(baseCap);
+      }
+    }
     if (names.length) {
       POKEDEX_CACHE.names = names;
       POKEDEX_CACHE.fetchedAt = Date.now();

@@ -16,6 +16,10 @@ import {
   query,
 } from "firebase/firestore";
 
+function normalizeName(s) {
+  return String(s || "").trim().toLowerCase().split("-")[0];
+}
+
 export default function App() {
   const [user, setUser] = useState(null);
   const [games, setGames] = useState([]);
@@ -25,7 +29,7 @@ export default function App() {
   const [err, setErr] = useState("");
   // Pokédex + input state for autocomplete/validation
   const [pokedex, setPokedex] = useState([]);        // ["bulbasaur", "ivysaur", ...]
-  const nameSet = useMemo(() => new Set(pokedex.map((n) => String(n).toLowerCase())), [pokedex]);
+  const nameSet = useMemo(() => new Set(pokedex.map((n) => normalizeName(n))), [pokedex]);
   const [guessValue, setGuessValue] = useState("");
   const [suggestions, setSuggestions] = useState([]);
   // ---------- LOAD POKEDEX ONCE (AFTER SIGN-IN) ----------
@@ -46,13 +50,25 @@ export default function App() {
   }, [user]);
   const onTypeGuess = useCallback((val) => {
     setGuessValue(val);
-    const q = val.trim().toLowerCase();
+    const q = normalizeName(val);
     if (!q) { setSuggestions([]); return; }
-    // startsWith first, then includes; limit to 8
-    const list = pokedex
-      .filter((n) => n.toLowerCase().startsWith(q))
-      .concat(pokedex.filter((n) => !n.toLowerCase().startsWith(q) && n.toLowerCase().includes(q)))
-      .slice(0, 8);
+
+    // Ignore names that contain hyphens (forms like pikachu-phd, landorus-therian)
+    const clean = pokedex.filter((n) => !String(n).includes("-"));
+
+    // Prefer startsWith matches, then includes; cap to 8 suggestions
+    const starts = [];
+    const contains = [];
+    for (const name of clean) {
+      const norm = normalizeName(name);
+      if (norm.startsWith(q)) {
+        starts.push(name);
+      } else if (norm.includes(q)) {
+        contains.push(name);
+      }
+      if (starts.length >= 8) break;
+    }
+    const list = [...starts, ...contains].slice(0, 8);
     setSuggestions(list);
   }, [pokedex]);
   const listRef = useRef(null);
@@ -280,7 +296,7 @@ export default function App() {
                 onClick={() => setGameId(g.id)}
                 className={`session ${gameId === g.id ? "active" : ""}`}
               >
-                <div><b>{g.title || `Game ${index + 1}`}</b></div>
+                <div><b>{g.title || `Game ${games.length - index}`}</b></div>
                 <small className="meta">
                   {g.status || "active"}
                   {typeof g.lives === "number" ? ` • Lives: ${g.lives}` : ""}
@@ -348,7 +364,7 @@ export default function App() {
                   placeholder={gameOver ? "Game over — start a new game" : "Your guess…"}
                   onKeyDown={(e) => {
                     if (gameOver) return;
-                    if (e.key === "Enter" && nameSet.has(guessValue.trim().toLowerCase())) {
+                    if (e.key === "Enter" && nameSet.has(normalizeName(guessValue))) {
                       e.preventDefault();
                       sendGuess();
                     }
@@ -360,8 +376,8 @@ export default function App() {
                 <button
                   type="button"
                   onClick={sendGuess}
-                  disabled={!gameId || pending || gameOver || !nameSet.has(guessValue.trim().toLowerCase())}
-                  title={!nameSet.has(guessValue.trim().toLowerCase()) ? "Pick a valid Pokémon from suggestions" : "Submit guess"}
+                  disabled={!gameId || pending || gameOver || !nameSet.has(normalizeName(guessValue))}
+                  title={!nameSet.has(normalizeName(guessValue)) ? "Pick a valid Pokémon from suggestions" : "Submit guess"}
                 >
                   Guess
                 </button>
