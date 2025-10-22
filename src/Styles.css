@@ -1,0 +1,273 @@
+/* =============== THEME & RESET =============== */
+:root{
+  --bg:#0f1115;
+  --panel:#161922;
+  --panel-2:#1b2030;
+  --text:#e8ecf1;
+  --muted:#9aa7b2;
+  --accent:#4f8cff;
+  --accent-2:#22c55e;
+  --danger:#ef4444;
+  --border:#232838;
+  --shadow:0 8px 24px rgba(0,0,0,.35);
+  --radius:16px;
+
+  --bubble-ai:#121825;
+  --bubble-user:#15223a;
+  --chat-bg:#10131a;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body{
+  margin:0;
+  background: linear-gradient(180deg, #0e1014 0%, #0c0f13 100%);
+  color: var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* center the whole app horizontally and give breathing room */
+  display:flex;
+  justify-content:center;
+  align-items:flex-start; /* keep topbar visible; change to center for perfect vertical center */
+  min-height: 100vh;
+  padding: 16px;
+}
+
+/* Text selection */
+::selection { background: rgba(79,140,255,.25); }
+
+/* Scrollbar (WebKit) */
+*::-webkit-scrollbar{ width:10px; height:10px; }
+*::-webkit-scrollbar-track{ background: transparent; }
+*::-webkit-scrollbar-thumb{ background: #1f2433; border-radius: 8px; }
+*::-webkit-scrollbar-thumb:hover{ background:#2a3145; }
+
+/* Focus visibility */
+:focus-visible{
+  outline: 2px solid rgba(79,140,255,.7);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* =============== LAYOUT =============== */
+.app{
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 8px 16px 24px;
+  display:flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ---------- TOP BAR ---------- */
+.topbar{
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  background: rgba(15,17,21,.6);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+.brand{
+  font-weight:800;
+  letter-spacing:.3px;
+}
+.spacer{ flex:1 }
+.user-cta{
+  display:flex; align-items:center; gap:10px;
+}
+
+.shell{
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 18px;
+  margin: 0 auto; /* center grid within the app container */
+  width: 100%;
+}
+@media (max-width: 860px){
+  .shell{ grid-template-columns: 1fr; }
+}
+
+.sidebar, .main{
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.sidebar{ padding: 14px; }
+
+.main{
+  padding: 18px;
+  display: flex;           /* allow footer to stick and chat to grow */
+  flex-direction: column;
+  min-height: 520px;
+  max-width: 760px;   /* center the chat column */
+  width: 100%;
+  margin: 0 auto;     /* centered inside its grid column */
+}
+
+.header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom: 12px;
+}
+
+.title{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-weight:700;
+  letter-spacing:.2px;
+}
+
+.meta{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:var(--muted);
+  font-size:.85rem;
+}
+
+/* =============== BUTTONS =============== */
+button{
+  appearance:none;
+  border:none;
+  background: var(--accent);
+  color:white;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .03s ease, opacity .15s ease, box-shadow .15s ease;
+  box-shadow: 0 0 0 0 rgba(79,140,255,0);
+}
+button:hover{ opacity:.92; }
+button:active{ transform: translateY(1px); }
+button:focus-visible{ box-shadow: 0 0 0 3px rgba(79,140,255,.25); }
+button.secondary{
+  background: var(--panel-2);
+  color: var(--text);
+  border:1px solid var(--border);
+}
+button.success{ background: var(--accent-2); }
+button.danger{ background: var(--danger); }
+button:disabled{ opacity:.6; cursor:not-allowed; }
+
+/* =============== INPUTS =============== */
+.input{
+  width:100%;
+  background: var(--panel-2);
+  border:1px solid var(--border);
+  color: var(--text);          /* <<< readable on dark bg */
+  caret-color: var(--text);    /* visible caret */
+  padding: 10px 12px;
+  border-radius: 12px;
+  outline:none;
+}
+.input::placeholder{ color: var(--muted); }
+
+/* =============== UTIL ROWS / LABELS =============== */
+.row{ display:flex; gap:10px; align-items:center; }
+
+.section-label{
+  margin:14px 0 8px;
+  color: var(--muted);
+  font-weight:600;
+  font-size:.9rem;
+  text-transform: uppercase;
+  letter-spacing:.6px;
+}
+
+/* =============== SESSION LIST =============== */
+.session-list{
+  list-style:none;
+  padding:0; margin:0;
+  display:flex; flex-direction:column; gap:8px;
+  max-height: 60vh;
+  overflow: auto;
+}
+
+.session{
+  padding:10px 12px;
+  border:1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel-2);
+  cursor:pointer;
+  transition: border-color .15s ease, box-shadow .15s ease, transform .03s ease;
+}
+.session:hover{
+  border-color:#2b3550;
+  box-shadow: 0 0 0 2px rgba(79,140,255,.08) inset;
+}
+.session:active{ transform: translateY(1px); }
+.session.active{
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(79,140,255,.18) inset;
+}
+
+/* =============== CHAT =============== */
+.chat{
+  border:1px solid var(--border);
+  border-radius: 14px;
+  background: var(--chat-bg);
+  min-height: 320px;
+  max-height: 60vh;
+  overflow-y:auto;
+  padding: 14px;
+  /* grow to fill space above footer */
+  flex: 1;
+}
+
+.msg{
+  display:flex;
+  gap:10px;
+  margin-bottom: 10px;
+}
+
+.bubble{
+  max-width: 78%;
+  padding: 10px 12px;
+  border-radius: 14px;
+  line-height: 1.45;
+  border:1px solid var(--border);
+  color: var(--text);                /* <<< ensure readable text */
+  word-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.user .bubble{
+  margin-left:auto;
+  background: var(--bubble-user);
+}
+.ai .bubble{
+  background: var(--bubble-ai);
+}
+
+/* =============== FOOTER (INPUT BAR) =============== */
+.footer{
+  margin-top: 12px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+/* Make the input grow, button keep its size */
+.footer .input{ flex: 1; min-width: 200px; }
+
+/* =============== ACCESSIBILITY / MOTION =============== */
+@media (prefers-reduced-motion: reduce){
+  *{ transition: none !important; animation: none !important; }
+}

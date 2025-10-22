@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // The user's own document
+    match /users/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if false; // all writes go through Cloud Functions (Admin SDK)
+    }
+
+    // Any nested docs under the user's doc (e.g., games, messages)
+    match /users/{userId}/{document=**} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if false; // still client-read-only
+    }
+
+    // Never let clients read/write game secrets or rate limits
+    match /gameSecrets/{gameId} {
+      allow read: if false;
+      allow write: if false;
+    }
+
+    match /rateLimits/{userId} {
+      allow read: if false;
+      allow write: if false;
+    }
+  }
+}
